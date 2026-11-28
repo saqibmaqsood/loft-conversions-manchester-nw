@@ -24,6 +24,13 @@ if (function_exists('getDB')) {
 $isChatEnabled = ($chatSettings['ai_chat_enabled'] ?? '1') === '1';
 $assistantName = htmlspecialchars($chatSettings['ai_chat_name'] ?? 'Alex — Loft Specialist');
 
+// Extract the agent first name cleanly (e.g. "Alex — Loft Specialist" -> "Alex", "Sarah Jenkins" -> "Sarah")
+$rawBotName = $chatSettings['ai_chat_name'] ?? 'Alex — Loft Specialist';
+$cleanName = preg_replace('/[—–\-].*$/u', '', $rawBotName);
+$cleanName = trim(preg_replace('/\s+/', ' ', (string)$cleanName));
+$botFirstName = !empty($cleanName) ? explode(' ', $cleanName)[0] : 'Alex';
+$botFirstNameEsc = htmlspecialchars($botFirstName);
+
 if (!$isChatEnabled) {
     return;
 }
@@ -38,7 +45,11 @@ if (!$isChatEnabled) {
 <!-- Floating Launcher Button (DESKTOP ONLY - Hidden on Mobile via CSS) -->
 <div class="ai-chat-launcher-floating" id="aiChatLauncherDesktop">
   <div class="ai-chat-tooltip" onclick="openAIChat(event)">
-    <span>👋 Have a question? <strong>Chat with Alex</strong></span>
+    <span class="ai-chat-tooltip-wave" aria-hidden="true">👋</span>
+    <div class="ai-chat-tooltip-content">
+      <span class="ai-chat-tooltip-title">Have a question?</span>
+      <span class="ai-chat-tooltip-action">Chat with <strong><?php echo $botFirstNameEsc; ?></strong></span>
+    </div>
   </div>
   <button type="button" class="ai-chat-pill-btn" onclick="openAIChat(event)" aria-label="Open AI Live Chat with Loft Specialist">
     <div class="ai-chat-avatar-wrap">
