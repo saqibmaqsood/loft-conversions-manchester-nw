@@ -103,7 +103,7 @@ if (!$isChatEnabled) {
     <!-- Welcome Message -->
     <div class="ai-chat-msg bot">
       <div class="ai-chat-bubble">
-        <p>Hi there! 👋 I'm Alex, your Loft Specialist at <strong>Loft Conversions North</strong>.</p>
+        <p>Hi there! 👋 I'm <?php echo $botFirstNameEsc; ?>, your Loft Specialist at <strong>Loft Conversions Manchester NW</strong>.</p>
         <p>Whether you're curious about <strong>typical costs</strong>, <strong>planning permission rules</strong>, or would like to <strong>book a free architectural survey</strong>, how can I help you today?</p>
       </div>
       <div class="ai-chat-time">Just now</div>
@@ -137,7 +137,7 @@ if (!$isChatEnabled) {
       </button>
     </form>
     <div class="ai-chat-disclaimer">
-      🔒 100% Free Advice &bull; No Obligation &bull; Loft Conversions North NW
+      🔒 100% Free Advice &bull; No Obligation &bull; Loft Conversions Manchester NW
     </div>
   </div>
 
@@ -153,7 +153,7 @@ if (!$isChatEnabled) {
         </svg>
       </div>
       <h4>Start a Fresh Chat?</h4>
-      <p>This will clear your current conversation and start a new session with Alex.</p>
+      <p>This will clear your current conversation and start a new session with <?php echo $botFirstNameEsc; ?>.</p>
       <div class="ai-chat-confirm-actions">
         <button type="button" class="ai-chat-btn-cancel" onclick="cancelResetChat()">Cancel</button>
         <button type="button" class="ai-chat-btn-confirm" onclick="confirmResetChat()">Yes, Start Fresh</button>
