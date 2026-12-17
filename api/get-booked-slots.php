@@ -7,10 +7,11 @@ require_once $anotherLevelDir . '/panel/includes/db.php';
 
 try {
     $db = getDB();
-    
-    // Fetch all active booked slots (excluding cancelled) across the central system
+    $siteId = 3;
+
+    // 1. Fetch all active booked slots (excluding cancelled/lost/spam) across the central system
     $stmt = $db->query("
-        SELECT preferred_date, preferred_slot, COUNT(*) as count 
+        SELECT preferred_date, preferred_slot
         FROM bookings 
         WHERE LOWER(status) NOT IN ('cancelled', 'lost', 'spam') 
           AND preferred_date IS NOT NULL 
@@ -25,6 +26,26 @@ try {
             'date' => $row['preferred_date'],
             'slot' => $row['preferred_slot']
         ];
+    }
+
+    // 2. Include admin-blocked holidays / vacation dates (site_id = 0 means All Websites)
+    try {
+        $blkStmt = $db->prepare("
+            SELECT block_date, slot
+            FROM blocked_dates
+            WHERE site_id = 0 OR site_id = ?
+        ");
+        $blkStmt->execute([$siteId]);
+        foreach ($blkStmt->fetchAll(PDO::FETCH_ASSOC) as $blk) {
+            if (strcasecmp($blk['slot'], 'All Day') === 0) {
+                $bookedList[] = ['date' => $blk['block_date'], 'slot' => 'Morning'];
+                $bookedList[] = ['date' => $blk['block_date'], 'slot' => 'Afternoon'];
+            } else {
+                $bookedList[] = ['date' => $blk['block_date'], 'slot' => $blk['slot']];
+            }
+        }
+    } catch (Throwable $e) {
+        // Ignore if blocked_dates table does not exist yet
     }
 
     echo json_encode([
